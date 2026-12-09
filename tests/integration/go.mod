@@ -1,6 +1,6 @@
 module github.com/complytime/complybeacon/tests/integration
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/onsi/ginkgo/v2 v2.32.0
