@@ -34,7 +34,7 @@ It complements the [DESIGN.md](./DESIGN.md) document by focusing on the practica
 
 ### Required Software
 
-- **Go 1.26+**: The project uses Go 1.26.4
+- **Go 1.27.5+**: The project uses Go 1.27.5
 - **Podman**: For containerized development and deployment (Docker is not supported)
 - **Task**: For build automation ([installation guide](https://taskfile.dev/installation/))
 - **Git**: For version control
@@ -139,7 +139,12 @@ Each release publishes **both versions together**:
 - `task dev:deps:update` **excludes OTel packages** — they are updated manually after verifying contrib compatibility
 - `task version:sync` propagates pinned OTel versions to all modules, Containerfiles, and CI configs
 
-**Current version:** v1.62.0 (stable) + v0.156.0 (experimental)
+**Current version:** v1.73.0 (stable) + v0.167.0 (experimental)
+
+Stable contrib components can use an independent release series. The transform
+processor is pinned to v1.6.0, which uses Collector v0.167.0 / v1.73.0.
+Version synchronization preserves these independent stable contrib pins.
+The OTLP receiver now uses the Collector stable v1.73.0 series.
 
 **Why the constraint?** Contrib packages (used in `beacon-distro/manifest.yaml`) release 1-2 versions behind the main collector packages. Blindly upgrading to the latest OTel version causes build failures when contrib packages don't exist yet.
 
@@ -294,7 +299,7 @@ The project includes automated integration tests using [Ginkgo](https://onsi.git
 
 **Prerequisites:**
 - Podman and podman-compose
-- Go 1.26+ (Ginkgo CLI is managed via `tool` directive in root `go.mod`)
+- Go 1.27.5+ (Ginkgo CLI is managed via `tool` directive in root `go.mod`)
 
 **Run all layers:**
 

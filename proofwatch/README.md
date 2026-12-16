@@ -1,5 +1,12 @@
 # `proofwatch` instrumentation kit
 
+> [!WARNING]
+> **Retired — pending repository archival.** ProofWatch is part of an experimental
+> project that was never used in production and has no planned future development.
+> It is no longer maintained or supported and will receive no further security
+> updates. Do not adopt this Go module for production use. The documentation below
+> is retained for historical reference.
+
 ## Overview
 
 Proofwatch captures, normalizes, and emits formatted compliance-data logs using the OpenTelemetry format (OTLP).

@@ -194,8 +194,8 @@ MANIFEST_VERSIONS=$(grep -E 'go\.opentelemetry\.io/collector/(exporter|processor
 
 if [[ -n "$MANIFEST_VERSIONS" ]]; then
 	for V in $MANIFEST_VERSIONS; do
-		if [[ "$V" != "$OTEL_EXPERIMENTAL" ]]; then
-			echo "  FAIL: $MANIFEST has component at $V (expected $OTEL_EXPERIMENTAL)"
+		if [[ "$V" != "$OTEL_EXPERIMENTAL" && "$V" != "$OTEL_STABLE" ]]; then
+			echo "  FAIL: $MANIFEST has component at $V (expected $OTEL_EXPERIMENTAL or $OTEL_STABLE)"
 			FAILED=1
 			MANIFEST_FAIL=1
 		fi
@@ -216,9 +216,11 @@ if [[ -n "$PROVIDER_VERSIONS" ]]; then
 	done
 fi
 
+# Stable contrib components have independent release series, unlike experimental
+# components that must match the Collector release.
 CONTRIB_VERSIONS=$(grep -E 'github\.com/open-telemetry/opentelemetry-collector-contrib' "$MANIFEST" |
 	grep -v '^\s*#' |
-	grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -u || true)
+	grep -oE 'v0\.[0-9]+\.[0-9]+' | sort -u || true)
 
 if [[ -n "$CONTRIB_VERSIONS" ]]; then
 	for V in $CONTRIB_VERSIONS; do

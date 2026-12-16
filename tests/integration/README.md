@@ -6,7 +6,7 @@ End-to-end tests for the ComplyBeacon evidence pipeline. Tests use [Ginkgo](http
 
 - [Task](https://taskfile.dev/installation/) v3+
 - [Podman](https://docs.podman.io/) and podman-compose (`pip install podman-compose`)
-- Go 1.25+ (Ginkgo CLI is managed via `tool` directive in root `go.mod`)
+- Go 1.27.5+ (Ginkgo CLI is managed via `tool` directive in root `go.mod`)
 
 ### Installing Task
 
