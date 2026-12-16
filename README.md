@@ -1,5 +1,12 @@
 # ComplyBeacon
 
+> [!WARNING]
+> **Retired — pending repository archival.** This experimental project was never
+> used in production and has no planned future development. It is no longer
+> maintained or supported and will receive no further security updates.
+> Do not use its Go modules or container images in production. The documentation
+> below is retained for historical reference.
+
 ----
 
 > 🤖 LLM WARNING 🤖
@@ -16,7 +23,8 @@ It bridges the gap between raw policy scanner output and modern logging pipeline
 
 ---
 
-> **WARNING:** All components are under initial development and are **not** ready for production use.
+> **WARNING:** Development has ended. All components remain experimental and are
+> **not** suitable for production use.
 
 ---
 
