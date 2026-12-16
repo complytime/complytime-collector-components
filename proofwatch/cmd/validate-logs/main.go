@@ -292,6 +292,7 @@ func main() {
 	if outputFile == "stdout" {
 		fmt.Print(string(jsonBytes))
 	} else {
+		// #nosec G703 -- The local CLI user explicitly chooses the output file path.
 		if err := os.WriteFile(outputFile, jsonBytes, 0600); err != nil {
 			fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
 			os.Exit(1)

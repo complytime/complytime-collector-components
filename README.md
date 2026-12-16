@@ -90,7 +90,7 @@ graph TB
 
 ## Prerequisites
 
-- **Go 1.26+**
+- **Go 1.27.5+**
 - **Task** ([taskfile.dev](https://taskfile.dev/installation/))
 - **Podman**
 - **Git**

@@ -182,3 +182,63 @@ fi
 echo "Version validation is independent of go.work state."
 echo "Version validation uses the tracked root Go declaration."
 echo "Version validation fails when tracked-input discovery fails."
+
+# Exercise contrib release-series handling in an isolated tracked fixture.
+# Never edit the working manifest when testing invalid component versions.
+FIXTURE_DIR="$TEMP_DIR/contrib-fixture"
+mkdir -p "$FIXTURE_DIR/.taskfiles/scripts" "$FIXTURE_DIR/beacon-distro"
+cp "$ROOT_DIR/.taskfiles/scripts/version-check.sh" "$FIXTURE_DIR/.taskfiles/scripts/"
+cp "$ROOT_DIR/.taskfiles/scripts/version-sync.sh" "$FIXTURE_DIR/.taskfiles/scripts/"
+cp "$ROOT_DIR/go.mod" "$FIXTURE_DIR/"
+cp "$ROOT_DIR/beacon-distro/manifest.yaml" "$FIXTURE_DIR/beacon-distro/"
+cp "$ROOT_DIR/beacon-distro/Containerfile.collector" "$FIXTURE_DIR/beacon-distro/"
+"$SYSTEM_GIT" -C "$FIXTURE_DIR" init -q
+"$SYSTEM_GIT" -C "$FIXTURE_DIR" add .
+
+if ! bash "$FIXTURE_DIR/.taskfiles/scripts/version-check.sh" >"$TEMP_DIR/contrib.out" 2>&1; then
+	cat "$TEMP_DIR/contrib.out"
+	echo "version validation rejected a stable contrib component" >&2
+	exit 1
+fi
+
+printf 'go %s\n' "$ROOT_GO_VERSION" >"$FIXTURE_DIR/go.work"
+if ! bash "$FIXTURE_DIR/.taskfiles/scripts/version-sync.sh" >"$TEMP_DIR/sync.out" 2>&1; then
+	cat "$TEMP_DIR/sync.out"
+	echo "version sync failed with a stable contrib component" >&2
+	exit 1
+fi
+if ! cmp -s "$ROOT_DIR/beacon-distro/manifest.yaml" "$FIXTURE_DIR/beacon-distro/manifest.yaml"; then
+	echo "version sync changed an independent stable contrib version" >&2
+	exit 1
+fi
+
+sed -i '/contrib\/exporter\/fileexporter/s/v0\.[0-9]*\.[0-9]*/v0.0.1/' \
+	"$FIXTURE_DIR/beacon-distro/manifest.yaml"
+if bash "$FIXTURE_DIR/.taskfiles/scripts/version-check.sh" >"$TEMP_DIR/contrib-drift.out" 2>&1; then
+	cat "$TEMP_DIR/contrib-drift.out"
+	echo "version validation accepted experimental contrib version drift" >&2
+	exit 1
+fi
+if ! grep -Fq "has contrib at v0.0.1" "$TEMP_DIR/contrib-drift.out"; then
+	cat "$TEMP_DIR/contrib-drift.out"
+	echo "version validation did not report experimental contrib version drift" >&2
+	exit 1
+fi
+
+echo "Stable contrib versions are preserved; experimental contrib drift is rejected."
+
+cp "$ROOT_DIR/beacon-distro/manifest.yaml" "$FIXTURE_DIR/beacon-distro/manifest.yaml"
+sed -i '/collector\/receiver\/otlpreceiver/s/v1\.[0-9]*\.[0-9]*/v1.0.1/' \
+	"$FIXTURE_DIR/beacon-distro/manifest.yaml"
+if bash "$FIXTURE_DIR/.taskfiles/scripts/version-check.sh" >"$TEMP_DIR/core-drift.out" 2>&1; then
+	cat "$TEMP_DIR/core-drift.out"
+	echo "version validation accepted stable core component version drift" >&2
+	exit 1
+fi
+if ! grep -Fq "has component at v1.0.1" "$TEMP_DIR/core-drift.out"; then
+	cat "$TEMP_DIR/core-drift.out"
+	echo "version validation did not report stable core component version drift" >&2
+	exit 1
+fi
+
+echo "Stable core components must match the Collector stable release."
